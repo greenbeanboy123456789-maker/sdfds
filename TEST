@@ -1,0 +1,103 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+local runEvent = ReplicatedStorage:WaitForChild("RUN")
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ModernLuaExecutor"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 500, 0, 350)
+mainFrame.Position = UDim2.new(0.5, -250, 0.5, -175)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+-- UI Gradient
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 120, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0))
+}
+gradient.Rotation = 0
+gradient.Parent = mainFrame
+
+-- Rounded corners
+local uicorner = Instance.new("UICorner")
+uicorner.CornerRadius = UDim.new(0, 15)
+uicorner.Parent = mainFrame
+
+-- Moon logo
+local moon = Instance.new("ImageLabel")
+moon.Size = UDim2.new(0, 50, 0, 50)
+moon.Position = UDim2.new(0, 10, 0, 10)
+moon.BackgroundTransparency = 1
+moon.Image = "rbxassetid://1478843808" -- example moon image
+moon.Parent = mainFrame
+
+-- Code TextBox
+local codeBox = Instance.new("TextBox")
+codeBox.Size = UDim2.new(1, -40, 0, 200)
+codeBox.Position = UDim2.new(0, 20, 0, 70)
+codeBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+codeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+codeBox.ClearTextOnFocus = false
+codeBox.TextWrapped = true
+codeBox.TextXAlignment = Enum.TextXAlignment.Left
+codeBox.TextYAlignment = Enum.TextYAlignment.Top
+codeBox.MultiLine = true
+codeBox.Font = Enum.Font.SourceSans
+codeBox.Text = "-- Type Lua code here"
+codeBox.Parent = mainFrame
+
+-- Run Button
+local runButton = Instance.new("TextButton")
+runButton.Size = UDim2.new(0, 100, 0, 40)
+runButton.Position = UDim2.new(1, -120, 1, -50)
+runButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+runButton.TextColor3 = Color3.new(1, 1, 1)
+runButton.Font = Enum.Font.SourceSansBold
+runButton.Text = "Run"
+runButton.Parent = mainFrame
+
+-- Toggle Button
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 100, 0, 40)
+toggleButton.Position = UDim2.new(0.5, -50, 0, 20)
+toggleButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+toggleButton.TextColor3 = Color3.new(1, 1, 1)
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.Text = "Open Executor"
+toggleButton.Parent = screenGui
+
+toggleButton.MouseButton1Click:Connect(function()
+    mainFrame.Visible = not mainFrame.Visible
+    toggleButton.Text = mainFrame.Visible and "Close Executor" or "Open Executor"
+end)
+
+-- Animate gradient rotation
+RunService.RenderStepped:Connect(function(dt)
+    gradient.Rotation = (gradient.Rotation + dt * 50) % 360
+end)
+
+-- Run code button
+runButton.MouseButton1Click:Connect(function()
+    local userCode = codeBox.Text
+    if userCode and userCode ~= "" then
+        runEvent:FireServer(function()
+            local success, err = pcall(function()
+                loadstring(userCode)()
+            end)
+            if not success then
+                warn("Error running code:", err)
+            end
+        end)
+    end
+end)
